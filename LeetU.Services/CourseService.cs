@@ -1,4 +1,4 @@
-using LeetU.Data.Interfaces;
+﻿using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Interfaces;
 using LeetU.Services.Mappers;
@@ -48,8 +48,21 @@ public class CourseService : ICourseService
 
     public async Task<int> SetCourseAsync(Course course)
     {
-        var entity = ModelToEntity.CreateEntityFromCourse(course);
-        await _courseRepository.InsertAsync(entity);
+        // Fetch entity graph: not used for a top-level entity
+
+        // Validate inputs: no graph against which to validate
+
+        // Modify graph
+        var courseEntity = new Data.Entities.Course()
+        {
+            //Id = course.Id,   Do not set the ID
+            Name = course.Name,
+            Description = course.Description,
+            StartDate = course.StartDate.ToShortDateString()
+        };
+        _courseRepository.Set<Data.Entities.Course>().Add(courseEntity);
+
+        // Save changes
         var rowsAffected = await _courseRepository.SaveChangesAsync();
         return rowsAffected;
     }
