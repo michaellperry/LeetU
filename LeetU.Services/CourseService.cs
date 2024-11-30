@@ -1,7 +1,6 @@
 ﻿using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Interfaces;
-using LeetU.Services.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
@@ -92,15 +91,28 @@ public class CourseService : ICourseService
 
     public async Task<bool> DeleteCourseAsync(long courseId)
     {
-        var entity = _courseRepository.Get(c => c.Id == courseId).FirstOrDefault();
-        if (entity == null)
-            return false;
+        // Fetch entity graph
+        var courseSpec =
+            from c in _courseRepository.Set<Data.Entities.Course>()
+            where c.Id == courseId
+            select new
+            {
+                course = c,
+                studentsEnrolled = c.StudentCourses.Any()
+            };
+        var result = await courseSpec.FirstOrDefaultAsync();
 
-        if (entity.StudentCourses.Any())
+        // Validate inputs
+        if (result == null)
+            return false;
+        if (result.studentsEnrolled)
             throw new Exception("Cannot delete a course that has students enrolled in it");
 
-        _courseRepository.Delete(entity);
+        // Modify graph
+        _courseRepository.Set<Data.Entities.Course>().Remove(result.course);
+
+        // Save changes
         var rowsAffected = await _courseRepository.SaveChangesAsync();
-        return rowsAffected > 0;
+        return true;
     }
 }
