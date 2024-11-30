@@ -56,10 +56,25 @@ public class CourseService : ICourseService
     
     public async Task<bool> UpdateCourseAsync(Course course)
     {
-        var entity = ModelToEntity.UpdateEntityFromCourse(_courseRepository.Get(c => c.Id == course.Id).FirstOrDefault()!, course);
-        _courseRepository.Update(entity);
-        var rowsAffected = await _courseRepository.SaveChangesAsync();
-        return rowsAffected > 0;
+        // Fetch entity graph
+        var courseSpec =
+            from c in _courseRepository.Set<Data.Entities.Course>()
+            where c.Id == course.Id
+            select c;
+        var courseEntity = await courseSpec.FirstOrDefaultAsync();
+
+        // Validate inputs
+        if (courseEntity == null)
+            return false;
+
+        // Modify graph
+        courseEntity.Name = course.Name;
+        courseEntity.Description = course.Description;
+        courseEntity.StartDate = course.StartDate.ToShortDateString();
+
+        // Save changes
+        await _courseRepository.SaveChangesAsync();
+        return true;
     }
 
     public async Task<bool> DeleteCourseAsync(long courseId)
