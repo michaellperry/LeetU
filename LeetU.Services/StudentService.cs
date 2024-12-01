@@ -32,8 +32,33 @@ public class StudentService : IStudentService
 
     public async Task<int> SetStudentAsync(Student student)
     {
-        var entity = ModelToEntity.CreateEntityFromStudent(student);
-        await _studentRepositoryCrud.InsertAsync(entity);
+        // Fetch entity graph: not used for a top-level entity
+
+        // Validate inputs
+        if (student.Address == null)
+        {
+            return 0;
+        }
+
+        // Modify graph
+        var studentEntity = new Data.Entities.Student()
+        {
+            //Id = student.Id,   Do not set the ID
+            Name = student.Name,
+            Address = new Data.Entities.Address
+            {
+                AddressLine1 = student.Address.AddressLine1 ?? "",
+                AddressLine2 = student.Address.AddressLine2,
+                AddressLine3 = student.Address.AddressLine3,
+                Town = student.Address.Town,
+                County = student.Address.County,
+                PostCode = student.Address.PostCode
+            },
+            DateOfBirth = student.DateOfBirth.ToShortDateString()
+        };
+        _studentRepositoryCrud.Set<Data.Entities.Student>().Add(studentEntity);
+
+        // Save changes
         var rowsAffected = await _studentRepositoryCrud.SaveChangesAsync();
         return rowsAffected;
     }
