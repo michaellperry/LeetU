@@ -4,6 +4,7 @@ using LeetU.Services.Exceptions;
 using LeetU.Services.Interfaces;
 using LeetU.Services.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace LeetU.Services;
 
@@ -101,19 +102,64 @@ public class StudentService : IStudentService
 
     public async Task<IEnumerable<StudentWithCourses>> GetStudentsWithCourses(params long[] studentIds)
     {
-        var entities = _studentCourseRepositoryCrud.Get(s => studentIds.Any(id => s.StudentId == id) || studentIds.Length == 0, null, "Student", "Course", "Student.Address");
+        // Fetch projection
+        var studentsSpec =
+            from student in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            where studentIds.Contains(student.Id) || studentIds.Length == 0
+            select new
+            {
+                student.Id,
+                student.Name,
+                student.Surname,
+                student.DateOfBirth,
+                student.Sex,
+                Address = new
+                {
+                    student.Address.Id,
+                    student.Address.AddressLine1,
+                    student.Address.AddressLine2,
+                    student.Address.AddressLine3,
+                    student.Address.Town,
+                    student.Address.County,
+                    student.Address.PostCode
+                },
+                Courses = student.StudentCourses.Select(sc => new
+                {
+                    sc.Course.Id,
+                    sc.Course.Name,
+                    sc.Course.Description,
+                    sc.Course.StartDate
+                })
+            };
+        var students = await studentsSpec.ToListAsync();
 
-        var groupedCourses = entities.GroupBy(g => g.Student);
+        // Validate inputs occurs in the controller
 
-        return groupedCourses.Select(group =>
+        // Transform projection
+        return students.Select(entity => new StudentWithCourses()
         {
-            var student = group.Key;
-            var studentWithCourses = EntityToModel.CreateStudentFromEntity<StudentWithCourses>(student);
-            var courses = group.Select(x => x.Course);
-
-            studentWithCourses.Courses = EntityToModel.CreateCoursesFromEntities(courses);
-
-            return studentWithCourses;
+            Id = entity.Id,
+            Name = entity.Name,
+            Surname = entity.Surname,
+            DateOfBirth = DateTime.ParseExact(entity.DateOfBirth, "MM/dd/yyyy", CultureInfo.InvariantCulture),
+            Sex = (Sex)entity.Sex,
+            Address = new Address()
+            {
+                Id = entity.Address.Id,
+                AddressLine1 = entity.Address.AddressLine1,
+                AddressLine2 = entity.Address.AddressLine2,
+                AddressLine3 = entity.Address.AddressLine3,
+                Town = entity.Address.Town,
+                County = entity.Address.County,
+                PostCode = entity.Address.PostCode
+            },
+            Courses = entity.Courses.Select(course => new Course()
+            {
+                Id = course.Id,
+                Name = course.Name,
+                Description = course.Description ?? string.Empty,
+                StartDate = DateTime.Parse(course.StartDate ?? "01/01/1970")
+            }).ToList()
         }).ToList();
     }
 
