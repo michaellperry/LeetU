@@ -188,10 +188,50 @@ public class StudentService : IStudentService
 
     public async Task<IEnumerable<Student>> GetStudents(params long[] studentIds)
     {
-        var entities = _studentRepositoryCrud.Get(s => studentIds.Any(id => s.Id == id) || studentIds.Length == 0, null, "Address");
+        // Fetch projection
+        var studentsSpec =
+            from student in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            where studentIds.Any(id => student.Id == id) || studentIds.Length == 0
+            select new
+            {
+                student.Id,
+                student.Name,
+                student.Surname,
+                student.DateOfBirth,
+                student.Sex,
+                Address = new
+                {
+                    student.Address.Id,
+                    student.Address.AddressLine1,
+                    student.Address.AddressLine2,
+                    student.Address.AddressLine3,
+                    student.Address.Town,
+                    student.Address.County,
+                    student.Address.PostCode
+                }
+            };
+        var students = await studentsSpec.ToListAsync();
 
-        return entities
-            .Select(EntityToModel.CreateStudentFromEntity<Student>)
-            .ToList();
+        // Validate inputs occurs in the controller
+
+        // Transform projection
+        return students.Select(entity => new Student()
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            Surname = entity.Surname,
+            DateOfBirth = DateTime.ParseExact(entity.DateOfBirth, "MM/dd/yyyy", CultureInfo.InvariantCulture),
+            Sex = (Sex)entity.Sex,
+            Address = new Address()
+            {
+                Id = entity.Address.Id,
+                AddressLine1 = entity.Address.AddressLine1,
+                AddressLine2 = entity.Address.AddressLine2,
+                AddressLine3 = entity.Address.AddressLine3,
+                Town = entity.Address.Town,
+                County = entity.Address.County,
+                PostCode = entity.Address.PostCode
+            }
+        }).ToList();
     }
 }
