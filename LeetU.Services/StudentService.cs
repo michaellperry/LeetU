@@ -2,7 +2,6 @@
 using LeetU.Models;
 using LeetU.Services.Exceptions;
 using LeetU.Services.Interfaces;
-using LeetU.Services.Mappers;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
@@ -165,24 +164,44 @@ public class StudentService : IStudentService
 
     public async Task<int> SetStudentCourseAsync(long studentId, long courseId)
     {
-        if (_studentCourseRepositoryCrud.HasCourse(studentId, courseId))
-            throw new CourseAlreadyAssignedException(studentId, courseId);
-        
-        var courseEntity = await _courseRepository.GetAsync(courseId);
+        // Fetch entity graph
+        var studentSpec =
+            from student in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            where student.Id == studentId
+            select new
+            {
+                student,
+                hasCourse = student.StudentCourses.Any(sc => sc.CourseId == courseId)
+            };
+        var result = await studentSpec.FirstOrDefaultAsync();
 
-        if (courseEntity == null)
+        // Validate inputs
+        if (result == null)
+            throw new EntityNotFoundException($"The student with id {studentId} was not found");
+        if (result.hasCourse)
+            throw new CourseAlreadyAssignedException(studentId, courseId);
+
+        // Fetch more of the entity graph
+        var coursesSpec =
+            from course in _studentRepositoryCrud.Set<Data.Entities.Course>()
+            where course.Id == courseId
+            select course;
+        var resultCourse = await coursesSpec.FirstOrDefaultAsync();
+
+        // Validate course inputs
+        if (resultCourse == null)
             throw new EntityNotFoundException($"The course with id {courseId} was not found");
 
-        var studentEntity = _studentCourseRepositoryCrud.Get(s => s.StudentId == studentId).FirstOrDefault();
+        // Modify graph
+        var studentCourseEntity = new Data.Entities.StudentCourse()
+        {
+            Student = result.student,
+            Course = resultCourse
+        };
+        _studentRepositoryCrud.Set<Data.Entities.StudentCourse>().Add(studentCourseEntity);
 
-        if (studentEntity == null)
-            throw new EntityNotFoundException($"The student with id {studentId} was not found");
-
-        studentEntity.Course = courseEntity;
-
-        _studentCourseRepositoryCrud.Update(studentEntity);
-
-        var rowsAffected = await _courseRepository.SaveChangesAsync();
+        // Save changes
+        var rowsAffected = await _studentRepositoryCrud.SaveChangesAsync();
         return rowsAffected;
     }
 
