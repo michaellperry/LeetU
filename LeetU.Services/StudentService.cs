@@ -3,6 +3,7 @@ using LeetU.Models;
 using LeetU.Services.Exceptions;
 using LeetU.Services.Interfaces;
 using LeetU.Services.Mappers;
+using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
 
@@ -65,10 +66,37 @@ public class StudentService : IStudentService
 
     public async Task<int> UpdateStudentAsync(Student student)
     {
-        var entity = ModelToEntity.UpdateEntityFromStudent(_studentRepositoryCrud.Get(s => s.Id == student.Id).FirstOrDefault()!, student);
-        _studentRepositoryCrud.Update(entity);
+        if (student.Address == null)
+            return 0;
+
+        // Fetch entity graph
+        var studentSpec =
+            from s in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            where s.Id == student.Id
+            select new
+            {
+                student = s,
+                address = s.Address
+            };
+        var result = await studentSpec.FirstOrDefaultAsync();
+
+        // Validate inputs
+        if (result == null)
+            return 0;
+
+        // Modify graph
+        result.student.Name = student.Name;
+        result.address.AddressLine1 = student.Address.AddressLine1 ?? "";
+        result.address.AddressLine2 = student.Address.AddressLine2;
+        result.address.AddressLine3 = student.Address.AddressLine3;
+        result.address.Town = student.Address.Town;
+        result.address.County = student.Address.County;
+        result.address.PostCode = student.Address.PostCode;
+        result.student.DateOfBirth = student.DateOfBirth.ToShortDateString();
+
+        // Save changes
         var rowsAffected = await _studentRepositoryCrud.SaveChangesAsync();
-        return rowsAffected;
+        return 1;
     }
 
     public async Task<IEnumerable<StudentWithCourses>> GetStudentsWithCourses(params long[] studentIds)
