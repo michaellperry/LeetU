@@ -1,8 +1,8 @@
-using LeetU.Models;
+using LeetU.Services.Projections;
 
 namespace LeetU.Services.Interfaces;
 
 public interface ICourseQueries
 {
-    Task<IEnumerable<Course>> GetCourses(params long[] courseIds);
+    Task<IEnumerable<CourseProjection>> GetCourses(params long[] courseIds);
 }

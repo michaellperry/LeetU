@@ -1,8 +1,6 @@
 using LeetU.Data.Interfaces;
-using LeetU.Models;
 using LeetU.Services.Interfaces;
 using LeetU.Services.Projections;
-using LeetU.Services.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
@@ -21,7 +19,7 @@ public class CourseQueries : ICourseQueries
         _repository = repository;
     }
 
-    public async Task<IEnumerable<Course>> GetCourses(params long[] courseIds)
+    public async Task<IEnumerable<CourseProjection>> GetCourses(params long[] courseIds)
     {
         // Fetch projection
         var coursesSpec = _repository.Set<Data.Entities.Course>()
@@ -30,8 +28,6 @@ public class CourseQueries : ICourseQueries
         var courseProjections = await coursesSpec.ToListAsync();
 
         // Validate inputs occurs in the controller
-
-        // Transform projection
-        return courseProjections.Select(CourseMapper.MapToCourse);
+        return courseProjections;
     }
 }

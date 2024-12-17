@@ -1,4 +1,5 @@
 using LeetU.Services.Interfaces;
+using LeetU.Services.Mappers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeetU.Controllers;
@@ -23,7 +24,8 @@ public class CourseReadController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var courses = await _courseQueries.GetCourses();
+        var courseProjections = await _courseQueries.GetCourses();
+        var courses = courseProjections.Select(CourseMapper.MapToCourse);
         return new OkObjectResult(courses);
     }
 
@@ -31,8 +33,8 @@ public class CourseReadController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetCourse([FromRoute] long courseId)
     {
-        var courses = await _courseQueries.GetCourses(courseId);
-        var course = courses.FirstOrDefault();
+        var courseProjections = await _courseQueries.GetCourses(courseId);
+        var course = courseProjections.Select(CourseMapper.MapToCourse).FirstOrDefault();
 
         return course == null ? new NotFoundResult() : new OkObjectResult(course);
     }
