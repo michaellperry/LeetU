@@ -1,6 +1,7 @@
 using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Interfaces;
+using LeetU.Services.Projections;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
@@ -22,30 +23,12 @@ public class StudentQueries : IStudentQueries
 
     public async Task<IEnumerable<Student>> GetStudents(params long[] studentIds)
     {
-        var studentsSpec =
-            from student in _repository.Set<Data.Entities.Student>()
-            where studentIds.Any(id => student.Id == id) || studentIds.Length == 0
-            select new
-            {
-                student.Id,
-                student.Name,
-                student.Surname,
-                student.DateOfBirth,
-                student.Sex,
-                Address = new
-                {
-                    student.Address.Id,
-                    student.Address.AddressLine1,
-                    student.Address.AddressLine2,
-                    student.Address.AddressLine3,
-                    student.Address.Town,
-                    student.Address.County,
-                    student.Address.PostCode
-                }
-            };
-        var students = await studentsSpec.ToListAsync();
+        var studentsSpec = _repository.Set<Data.Entities.Student>()
+            .Where(student => studentIds.Any(id => student.Id == id) || studentIds.Length == 0)
+            .AsStudentProjections();
+        var studentProjections = await studentsSpec.ToListAsync();
 
-        return students.Select(entity => new Student()
+        return studentProjections.Select(entity => new Student()
         {
             Id = entity.Id,
             Name = entity.Name,
@@ -67,37 +50,12 @@ public class StudentQueries : IStudentQueries
 
     public async Task<IEnumerable<StudentWithCourses>> GetStudentsWithCourses(params long[] studentIds)
     {
-        var studentsSpec =
-            from student in _repository.Set<Data.Entities.Student>()
-            where studentIds.Contains(student.Id) || studentIds.Length == 0
-            select new
-            {
-                student.Id,
-                student.Name,
-                student.Surname,
-                student.DateOfBirth,
-                student.Sex,
-                Address = new
-                {
-                    student.Address.Id,
-                    student.Address.AddressLine1,
-                    student.Address.AddressLine2,
-                    student.Address.AddressLine3,
-                    student.Address.Town,
-                    student.Address.County,
-                    student.Address.PostCode
-                },
-                Courses = student.StudentCourses.Select(sc => new
-                {
-                    sc.Course.Id,
-                    sc.Course.Name,
-                    sc.Course.Description,
-                    sc.Course.StartDate
-                })
-            };
-        var students = await studentsSpec.ToListAsync();
+        var studentsSpec = _repository.Set<Data.Entities.Student>()
+            .Where(student => studentIds.Contains(student.Id) || studentIds.Length == 0)
+            .AsStudentWithCoursesProjections();
+        var studentProjections = await studentsSpec.ToListAsync();
 
-        return students.Select(entity => new StudentWithCourses()
+        return studentProjections.Select(entity => new StudentWithCourses()
         {
             Id = entity.Id,
             Name = entity.Name,
