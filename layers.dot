@@ -2,16 +2,58 @@ digraph G {
     rankdir=TB;
     node [shape=box, style=filled, color=lightblue];
 
-    Controllers [label="Controllers Layer"];
-    Services [label="Services Layer"];
-    Data [label="Data Layer"];
-    Models [label="Models Layer"];
-    Tests [label="Tests Layer", color=lightgreen];
+    subgraph cluster_Controllers {
+        label="Controllers Layer";
+        StudentWriteController [label="StudentWriteController"];
+        CourseWriteController [label="CourseWriteController"];
+    }
 
-    Controllers -> Services;
-    Services -> Data;
-    Data -> Models;
-    Tests -> Services;
-    Tests -> Data;
-    Tests -> Models;
+    subgraph cluster_Services {
+        label="Services Layer";
+        StudentCommands [label="StudentCommands"];
+        CourseCommands [label="CourseCommands"];
+    }
+
+    subgraph cluster_Data {
+        label="Data Layer";
+        StudentContext [label="StudentContext"];
+        StudentCourseConfiguration [label="StudentCourseConfiguration"];
+    }
+
+    subgraph cluster_Models {
+        label="Models Layer";
+        Course [label="Course"];
+        Student [label="Student"];
+    }
+
+    subgraph cluster_Projections {
+        label="Projections Layer";
+        StudentProjection [label="StudentProjection"];
+        CourseProjection [label="CourseProjection"];
+    }
+
+    subgraph cluster_Tests {
+        label="Tests Layer";
+        StudentServiceTests [label="StudentServiceTests"];
+        CourseServiceTests [label="CourseServiceTests"];
+    }
+
+    StudentWriteController -> StudentCommands;
+    CourseWriteController -> CourseCommands;
+    StudentCommands -> StudentContext;
+    StudentCommands -> Student;
+    CourseCommands -> StudentCourseConfiguration;
+    CourseCommands -> Course;
+    StudentProjection -> StudentContext;
+    StudentProjection -> Student;
+    CourseProjection -> StudentCourseConfiguration;
+    CourseProjection -> Course;
+    StudentServiceTests -> StudentWriteController;
+    StudentServiceTests -> StudentCommands;
+    StudentServiceTests -> StudentContext;
+    StudentServiceTests -> Student;
+    CourseServiceTests -> CourseWriteController;
+    CourseServiceTests -> CourseCommands;
+    CourseServiceTests -> StudentCourseConfiguration;
+    CourseServiceTests -> Course;
 }
