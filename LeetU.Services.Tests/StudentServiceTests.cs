@@ -1,3 +1,4 @@
+using LeetU.Data.Entities;
 using LeetU.Data.Repositories;
 using LeetU.Data.Tests.DataContext;
 using LeetU.Services.Exceptions;
@@ -33,9 +34,9 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
         var students = allStudents.ToArray();
 
         //Assert
-        Assert.Equal(_context.StudentContext.Students.Count(), students.Count());
+        Assert.Equal(_context.StudentContext.Set<Student>().Count(), students.Count());
 
-        for (var i = 1; i < _context.StudentContext.Students.Count() + 1; i++) 
+        for (var i = 1; i < _context.StudentContext.Set<Student>().Count() + 1; i++) 
             Assert.Equal(i, students[i - 1].Id);
     }
 
@@ -68,7 +69,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
 
         //Act
         var studentsWithCourses = await sut.GetStudentsWithCourses();
-        var studentCourseData = _context.StudentContext.StudentCourses.ToList();
+        var studentCourseData = _context.StudentContext.Set<StudentCourse>().ToList();
 
         //Assert
         foreach (var student in studentsWithCourses)
@@ -87,7 +88,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
 
         //Act
         await sut.SetStudentCourseAsync(1, 5);
-        var student = _context.StudentContext.Students.Include(s => s.StudentCourses).FirstOrDefault(s => s.Id == 1);
+        var student = _context.StudentContext.Set<Student>().Include(s => s.StudentCourses).FirstOrDefault(s => s.Id == 1);
 
         //Assert
         Assert.True(student!.StudentCourses.Count(s => s.CourseId == 5) == 1);

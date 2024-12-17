@@ -36,7 +36,7 @@ public class InMemoryDbContext : IDisposable
     {
         for (var record = 1; record < numberOfRecords + 1; record++)
         {
-            StudentContext.Students.Add(new Student()
+            StudentContext.Set<Student>().Add(new Student()
             {
                 AddressId = record,
                 Address = new Address()
@@ -56,7 +56,7 @@ public class InMemoryDbContext : IDisposable
                 Surname = "TestStudentSurname1"
             });
 
-            StudentContext.Courses.Add(new Course()
+            StudentContext.Set<Course>().Add(new Course()
             {
                 Description = "TestCourse",
                 Id = record,
@@ -64,7 +64,7 @@ public class InMemoryDbContext : IDisposable
                 StartDate = "01/01/2020"
             });
 
-            StudentContext.StudentCourses.Add(new StudentCourse()
+            StudentContext.Set<StudentCourse>().Add(new StudentCourse()
             {
                 CourseId = record,
                 Id = record,

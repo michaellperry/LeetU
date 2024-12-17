@@ -28,7 +28,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         var courses = await sut.GetCourses();
 
         //Act
-        Assert.Equal(_context.StudentContext.Courses.Count(), courses.Count());
+        Assert.Equal(_context.StudentContext.Set<Course>().Count(), courses.Count());
     }
 
     [Theory]
