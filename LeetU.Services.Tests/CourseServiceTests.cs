@@ -22,13 +22,13 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new Repository(_context.StudentContext));
+        var queries = new CourseQueries(new Repository(_context.StudentContext));
 
         //Act
-        var courses = await sut.GetCourses();
+        var courses = await queries.GetCourses();
 
         //Act
-        Assert.Equal(_context.StudentContext.Set<Course>().Count(), courses.Count());
+        Assert.Equal(_context.StudentContext.Set<Data.Entities.Course>().Count(), courses.Count());
     }
 
     [Theory]
@@ -41,10 +41,10 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new Repository(_context.StudentContext));
+        var queries = new CourseQueries(new Repository(_context.StudentContext));
 
         //Act
-        var courses = await sut.GetCourses(courseId);
+        var courses = await queries.GetCourses(courseId);
         var course = courses.FirstOrDefault();
 
         //Act
@@ -56,7 +56,8 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new Repository(_context.StudentContext));
+        var queries = new CourseQueries(new Repository(_context.StudentContext));
+        var commands = new CourseCommands(new Repository(_context.StudentContext));
 
         //Act
         var newCourse = new Course()
@@ -66,9 +67,9 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
             StartDate = DateTime.Parse("01/01/2021")
         };
 
-        await sut.SetCourseAsync(newCourse);
+        await commands.SetCourseAsync(newCourse);
 
-        var courses = await sut.GetCourses();
+        var courses = await queries.GetCourses();
         var course = courses.LastOrDefault();
 
         //Assert
@@ -82,15 +83,16 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new Repository(_context.StudentContext));
+        var queries = new CourseQueries(new Repository(_context.StudentContext));
+        var commands = new CourseCommands(new Repository(_context.StudentContext));
         //Act
-        var courses = await sut.GetCourses();
+        var courses = await queries.GetCourses();
         var course = courses.FirstOrDefault();
         course!.Name = "UpdatedCourseName";
         course.Description = "UpdatedCourseDescription";
         course.StartDate = DateTime.Parse("01/01/2021");
-        await sut.UpdateCourseAsync(course);
-        var updatedCourses = await sut.GetCourses(course!.Id);
+        await commands.UpdateCourseAsync(course);
+        var updatedCourses = await queries.GetCourses(course!.Id);
         var updatedCourse = updatedCourses.FirstOrDefault();
         //Assert
         Assert.Equal("UpdatedCourseName", updatedCourse!.Name);
@@ -103,11 +105,12 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new Repository(_context.StudentContext));
+        var queries = new CourseQueries(new Repository(_context.StudentContext));
+        var commands = new CourseCommands(new Repository(_context.StudentContext));
         //Act
-        var courses = await sut.GetCourses();
+        var courses = await queries.GetCourses();
         var course = courses.FirstOrDefault();
         //Assert
-        await Assert.ThrowsAsync<Exception>(async () => await sut.DeleteCourseAsync(course!.Id));
+        await Assert.ThrowsAsync<Exception>(async () => await commands.DeleteCourseAsync(course!.Id));
     }
 }

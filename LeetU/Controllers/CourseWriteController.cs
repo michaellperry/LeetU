@@ -11,31 +11,13 @@ namespace LeetU.Controllers;
 /// </summary>
 [ApiController]
 [Route("course")]
-public class CourseController : ControllerBase
+public class CourseWriteController : ControllerBase
 {
-    private readonly ICourseService _courseService;
+    private readonly ICourseCommands _courseService;
 
-    public CourseController(ICourseService courseService)
+    public CourseWriteController(ICourseCommands courseService)
     {
         _courseService = courseService;
-    }
-
-    [Route("")]
-    [HttpGet]
-    public async Task<IActionResult> GetAll()
-    {
-        var courses = await _courseService.GetCourses();
-        return new OkObjectResult(courses);
-    }
-
-    [Route("{courseId}")]
-    [HttpGet]
-    public async Task<IActionResult> GetCourse([FromRoute] long courseId)
-    {
-        var courses = await _courseService.GetCourses(courseId);
-        var course = courses.FirstOrDefault();
-
-        return course == null ? new NotFoundResult() : new OkObjectResult(course);
     }
 
     [Route("")]

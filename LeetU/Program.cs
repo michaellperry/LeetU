@@ -15,7 +15,8 @@ builder.Services.AddControllers();
 builder.Services.AddSqlite<StudentContext>("DataSource=file:Student.db;Mode=ReadWrite");
 builder.Services.AddScoped<IRepository, Repository>();
 builder.Services.AddScoped<IStudentService, StudentService>();
-builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<ICourseQueries, CourseQueries>();
+builder.Services.AddScoped<ICourseCommands, CourseCommands>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
