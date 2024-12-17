@@ -1,6 +1,7 @@
 using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Interfaces;
+using LeetU.Services.Projections;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
@@ -22,22 +23,15 @@ public class CourseQueries : ICourseQueries
     public async Task<IEnumerable<Course>> GetCourses(params long[] courseIds)
     {
         // Fetch projection
-        var coursesSpec =
-            from course in _repository.Set<Data.Entities.Course>()
-            where courseIds.Any(id => course.Id == id) || courseIds.Length == 0
-            select new
-            {
-                course.Id,
-                course.Name,
-                course.Description,
-                course.StartDate
-            };
-        var courses = await coursesSpec.ToListAsync();
+        var coursesSpec = _repository.Set<Data.Entities.Course>()
+            .Where(course => courseIds.Any(id => course.Id == id) || courseIds.Length == 0)
+            .AsCourseProjections();
+        var courseProjections = await coursesSpec.ToListAsync();
 
         // Validate inputs occurs in the controller
 
         // Transform projection
-        return courses.Select(entity => new Course()
+        return courseProjections.Select(entity => new Course()
         {
             Id = entity.Id,
             Name = entity.Name,
