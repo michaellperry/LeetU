@@ -94,7 +94,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
     }
 
     [Fact]
-    public async Task ShouldNotSetCourseIfCourseAlreadyAssgined()
+    public async Task ShouldNotSetCourseIfCourseAlreadyAssigned()
     {
         _context.Reset();
         var sut = new StudentService(new Repository(_context.StudentContext));

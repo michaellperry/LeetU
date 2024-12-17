@@ -21,7 +21,7 @@ public class CourseService : ICourseService
     public async Task<IEnumerable<Course>> GetCourses(params long[] courseIds)
     {
         // Fetch projection
-        var corusesSpec =
+        var coursesSpec =
             from course in _repository.Set<Data.Entities.Course>()
             where courseIds.Any(id => course.Id == id) || courseIds.Length == 0
             select new
@@ -31,7 +31,7 @@ public class CourseService : ICourseService
                 course.Description,
                 course.StartDate
             };
-        var courses = await corusesSpec.ToListAsync();
+        var courses = await coursesSpec.ToListAsync();
 
         // Validate inputs occurs in the controller
 
