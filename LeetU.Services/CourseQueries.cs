@@ -2,6 +2,7 @@ using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Interfaces;
 using LeetU.Services.Projections;
+using LeetU.Services.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
@@ -31,12 +32,6 @@ public class CourseQueries : ICourseQueries
         // Validate inputs occurs in the controller
 
         // Transform projection
-        return courseProjections.Select(entity => new Course()
-        {
-            Id = entity.Id,
-            Name = entity.Name,
-            Description = entity.Description ?? string.Empty,
-            StartDate = DateTime.Parse(entity.StartDate ?? "01/01/1970")
-        });
+        return courseProjections.Select(CourseMapper.MapToCourse);
     }
 }

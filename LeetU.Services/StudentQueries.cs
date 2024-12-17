@@ -2,8 +2,8 @@ using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Interfaces;
 using LeetU.Services.Projections;
+using LeetU.Services.Mappers;
 using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 
 namespace LeetU.Services;
 
@@ -26,26 +26,9 @@ public class StudentQueries : IStudentQueries
         var studentsSpec = _repository.Set<Data.Entities.Student>()
             .Where(student => studentIds.Any(id => student.Id == id) || studentIds.Length == 0)
             .AsStudentProjections();
-        var studentProjections = await studentsSpec.ToListAsync();
+        List<StudentProjection> studentProjections = await studentsSpec.ToListAsync();
 
-        return studentProjections.Select(entity => new Student()
-        {
-            Id = entity.Id,
-            Name = entity.Name,
-            Surname = entity.Surname,
-            DateOfBirth = DateTime.ParseExact(entity.DateOfBirth, "MM/dd/yyyy", CultureInfo.InvariantCulture),
-            Sex = (Sex)entity.Sex,
-            Address = new Address()
-            {
-                Id = entity.Address.Id,
-                AddressLine1 = entity.Address.AddressLine1,
-                AddressLine2 = entity.Address.AddressLine2,
-                AddressLine3 = entity.Address.AddressLine3,
-                Town = entity.Address.Town,
-                County = entity.Address.County,
-                PostCode = entity.Address.PostCode
-            }
-        }).ToList();
+        return studentProjections.Select(StudentMapper.ToStudent).ToList();
     }
 
     public async Task<IEnumerable<StudentWithCourses>> GetStudentsWithCourses(params long[] studentIds)
@@ -53,32 +36,8 @@ public class StudentQueries : IStudentQueries
         var studentsSpec = _repository.Set<Data.Entities.Student>()
             .Where(student => studentIds.Contains(student.Id) || studentIds.Length == 0)
             .AsStudentWithCoursesProjections();
-        var studentProjections = await studentsSpec.ToListAsync();
+        List<StudentWithCoursesProjection> studentProjections = await studentsSpec.ToListAsync();
 
-        return studentProjections.Select(entity => new StudentWithCourses()
-        {
-            Id = entity.Id,
-            Name = entity.Name,
-            Surname = entity.Surname,
-            DateOfBirth = DateTime.ParseExact(entity.DateOfBirth, "MM/dd/yyyy", CultureInfo.InvariantCulture),
-            Sex = (Sex)entity.Sex,
-            Address = new Address()
-            {
-                Id = entity.Address.Id,
-                AddressLine1 = entity.Address.AddressLine1,
-                AddressLine2 = entity.Address.AddressLine2,
-                AddressLine3 = entity.Address.AddressLine3,
-                Town = entity.Address.Town,
-                County = entity.Address.County,
-                PostCode = entity.Address.PostCode
-            },
-            Courses = entity.Courses.Select(course => new Course()
-            {
-                Id = course.Id,
-                Name = course.Name,
-                Description = course.Description ?? string.Empty,
-                StartDate = DateTime.Parse(course.StartDate ?? "01/01/1970")
-            }).ToList()
-        }).ToList();
+        return studentProjections.Select(StudentMapper.ToStudentWithCourses).ToList();
     }
 }
