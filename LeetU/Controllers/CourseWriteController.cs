@@ -14,11 +14,11 @@ namespace LeetU.Controllers;
 [Route("course")]
 public class CourseWriteController : ControllerBase
 {
-    private readonly ICourseCommands _courseService;
+    private readonly ICourseCommands _courseCommands;
 
-    public CourseWriteController(ICourseCommands courseService)
+    public CourseWriteController(ICourseCommands courseCommands)
     {
-        _courseService = courseService;
+        _courseCommands = courseCommands;
     }
 
     [Route("")]
@@ -26,7 +26,7 @@ public class CourseWriteController : ControllerBase
     public async Task<IActionResult> SetCourse([FromBody] Course course)
     {
         var courseProjection = CourseMapper.MapToCourseProjection(course);
-        var rowsAffected = await _courseService.SetCourseAsync(courseProjection);
+        var rowsAffected = await _courseCommands.SetCourseAsync(courseProjection);
 
         if (rowsAffected > 0)
             return new OkResult();
@@ -40,7 +40,7 @@ public class CourseWriteController : ControllerBase
     {
         course.Id = courseId;
         var courseProjection = CourseMapper.MapToCourseProjection(course);
-        var courseFound = await _courseService.UpdateCourseAsync(courseProjection);
+        var courseFound = await _courseCommands.UpdateCourseAsync(courseProjection);
 
         if (!courseFound)
             return NotFound();
@@ -52,7 +52,7 @@ public class CourseWriteController : ControllerBase
     [HttpDelete]
     public async Task<IActionResult> DeleteCourse([FromRoute] long courseId)
     {
-        var courseFound = await _courseService.DeleteCourseAsync(courseId);
+        var courseFound = await _courseCommands.DeleteCourseAsync(courseId);
 
         if (!courseFound)
             return NotFound();

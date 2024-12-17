@@ -14,11 +14,11 @@ namespace LeetU.Controllers;
 [Route("student")]
 public class StudentWriteController : ControllerBase
 {
-    private readonly IStudentCommands _studentCommandService;
+    private readonly IStudentCommands _studentCommands;
 
-    public StudentWriteController(IStudentCommands studentCommandService)
+    public StudentWriteController(IStudentCommands studentCommands)
     {
-        _studentCommandService = studentCommandService;
+        _studentCommands = studentCommands;
     }
 
     [Route("{studentId}")]
@@ -27,7 +27,7 @@ public class StudentWriteController : ControllerBase
     {
         student.Id = studentId;
         var studentProjection = StudentMapper.ToStudentProjection(student);
-        var rowsAffected = await _studentCommandService.UpdateStudentAsync(studentProjection);
+        var rowsAffected = await _studentCommands.UpdateStudentAsync(studentProjection);
         return rowsAffected == 0 ? new NotFoundResult() : new OkResult();
     }
 
@@ -37,7 +37,7 @@ public class StudentWriteController : ControllerBase
     {
         try
         {
-            await _studentCommandService.SetStudentCourseAsync(studentId, courseId);
+            await _studentCommands.SetStudentCourseAsync(studentId, courseId);
         }
         catch (EntityNotFoundException e)
         {

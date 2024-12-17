@@ -13,18 +13,18 @@ namespace LeetU.Controllers;
 [Route("student")]
 public class StudentReadController : ControllerBase
 {
-    private readonly IStudentQueries _studentQueryService;
+    private readonly IStudentQueries _studentQueries;
 
-    public StudentReadController(IStudentQueries studentQueryService)
+    public StudentReadController(IStudentQueries studentQueries)
     {
-        _studentQueryService = studentQueryService;
+        _studentQueries = studentQueries;
     }
 
     [Route("{studentId}")]
     [HttpGet]
     public async Task<IActionResult> GetStudent([FromRoute] long studentId)
     {
-        var studentProjections = await _studentQueryService.GetStudents(studentId);
+        var studentProjections = await _studentQueries.GetStudents(studentId);
         var student = studentProjections.Select(StudentMapper.ToStudent).FirstOrDefault();
 
         return student == null ? new NotFoundResult() : new OkObjectResult(student);
@@ -34,7 +34,7 @@ public class StudentReadController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var studentProjections = await _studentQueryService.GetStudents();
+        var studentProjections = await _studentQueries.GetStudents();
         var students = studentProjections.Select(StudentMapper.ToStudent).ToList();
         return new OkObjectResult(students);
     }
@@ -43,7 +43,7 @@ public class StudentReadController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetStudentWithCourses([FromRoute] long studentId)
     {
-        var studentProjections = await _studentQueryService.GetStudentsWithCourses(studentId);
+        var studentProjections = await _studentQueries.GetStudentsWithCourses(studentId);
         var student = studentProjections.Select(StudentMapper.ToStudentWithCourses).FirstOrDefault();
         return student == null ? new NotFoundResult() : new OkObjectResult(student);
     }
