@@ -1,9 +1,10 @@
 ﻿using LeetU.Data.Context;
+using LeetU.Data.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Data.Repositories;
 
-public class Repository : IRepository
+public class Repository : IWritableRepository
 {
     private readonly StudentContext _context;
     public Repository(StudentContext context)

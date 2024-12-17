@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 
-public interface IRepository
+namespace LeetU.Data.Interfaces;
+
+public interface IReadableRepository
 {
     DbSet<T> Set<T>() where T : class;
-    Task<int> SaveChangesAsync();
 }

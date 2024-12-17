@@ -1,3 +1,4 @@
+using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -11,9 +12,9 @@ namespace LeetU.Services;
 /// </summary>
 public class CourseQueries : ICourseQueries
 {
-    private readonly IRepository _repository;
+    private readonly IReadableRepository _repository;
 
-    public CourseQueries(IRepository repository)
+    public CourseQueries(IReadableRepository repository)
     {
         _repository = repository;
     }

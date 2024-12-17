@@ -1,4 +1,5 @@
 using LeetU.Data.Context;
+using LeetU.Data.Interfaces;
 using LeetU.Data.Repositories;
 using LeetU.Services;
 using LeetU.Services.Interfaces;
@@ -13,7 +14,8 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 
 builder.Services.AddSqlite<StudentContext>("DataSource=file:Student.db;Mode=ReadWrite");
-builder.Services.AddScoped<IRepository, Repository>();
+builder.Services.AddScoped<IWritableRepository, Repository>();
+builder.Services.AddTransient<IReadableRepository>(sp => sp.GetRequiredService<IWritableRepository>());
 builder.Services.AddScoped<IStudentQueries, StudentQueries>();
 builder.Services.AddScoped<IStudentCommands, StudentCommands>();
 builder.Services.AddScoped<ICourseQueries, CourseQueries>();

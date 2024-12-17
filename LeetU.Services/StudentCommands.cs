@@ -1,3 +1,4 @@
+using LeetU.Data.Interfaces;
 using LeetU.Models;
 using LeetU.Services.Exceptions;
 using LeetU.Services.Interfaces;
@@ -11,9 +12,9 @@ namespace LeetU.Services;
 /// </summary>
 public class StudentCommands : IStudentCommands
 {
-    private readonly IRepository _repository;
+    private readonly IWritableRepository _repository;
 
-    public StudentCommands(IRepository repository)
+    public StudentCommands(IWritableRepository repository)
     {
         _repository = repository;
     }
