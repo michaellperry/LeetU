@@ -1,5 +1,4 @@
-﻿using LeetU.Data.Interfaces;
-using LeetU.Models;
+﻿using LeetU.Models;
 using LeetU.Services.Exceptions;
 using LeetU.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -9,26 +8,28 @@ namespace LeetU.Services;
 
 /// <summary>
 /// The student service. Contains the BUSINESS LOGIC for anything to do with courses. This includes marshalling the data access for controllers to the data layer.
-/// We use mappers to map Entities to Models and vice versa. We do not send entities over the wire, we always transform them to models
+/// We use projections to fetch only the data we need from the database. Then we convert the projection to a model.
+/// We do not send entities over the wire, we always transform them to models
 /// </summary>
 public class StudentService : IStudentService
 {
-    private readonly IStudentRepositoryCrud _studentRepositoryCrud;
-    private readonly IStudentCourseRepositoryCrud _studentCourseRepositoryCrud;
-    private readonly ICourseRepository _courseRepository;
+    private readonly IRepository _repository;
 
-    public StudentService(IStudentRepositoryCrud studentRepositoryCrud, 
-                          IStudentCourseRepositoryCrud studentCourseRepositoryCrud,
-                          ICourseRepository courseRepository)
+    public StudentService(IRepository repository)
     {
-        _studentRepositoryCrud = studentRepositoryCrud;
-        _studentCourseRepositoryCrud = studentCourseRepositoryCrud;
-        _courseRepository = courseRepository;
+        _repository = repository;
     }
 
     public async Task<bool> HasCourse(long studentId, long courseId)
     {
-        return _studentCourseRepositoryCrud.HasCourse(studentId, courseId);
+        // Fetch projection
+        var studentCourseSpec =
+            from studentCourse in _repository.Set<Data.Entities.StudentCourse>()
+            where studentCourse.StudentId == studentId && studentCourse.CourseId == courseId
+            select studentCourse;
+        var any = await studentCourseSpec.AnyAsync();
+
+        return any;
     }
 
     public async Task<int> SetStudentAsync(Student student)
@@ -57,10 +58,10 @@ public class StudentService : IStudentService
             },
             DateOfBirth = student.DateOfBirth.ToShortDateString()
         };
-        _studentRepositoryCrud.Set<Data.Entities.Student>().Add(studentEntity);
+        _repository.Set<Data.Entities.Student>().Add(studentEntity);
 
         // Save changes
-        var rowsAffected = await _studentRepositoryCrud.SaveChangesAsync();
+        var rowsAffected = await _repository.SaveChangesAsync();
         return rowsAffected;
     }
 
@@ -71,7 +72,7 @@ public class StudentService : IStudentService
 
         // Fetch entity graph
         var studentSpec =
-            from s in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            from s in _repository.Set<Data.Entities.Student>()
             where s.Id == student.Id
             select new
             {
@@ -95,7 +96,7 @@ public class StudentService : IStudentService
         result.student.DateOfBirth = student.DateOfBirth.ToShortDateString();
 
         // Save changes
-        var rowsAffected = await _studentRepositoryCrud.SaveChangesAsync();
+        var rowsAffected = await _repository.SaveChangesAsync();
         return 1;
     }
 
@@ -103,7 +104,7 @@ public class StudentService : IStudentService
     {
         // Fetch projection
         var studentsSpec =
-            from student in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            from student in _repository.Set<Data.Entities.Student>()
             where studentIds.Contains(student.Id) || studentIds.Length == 0
             select new
             {
@@ -166,7 +167,7 @@ public class StudentService : IStudentService
     {
         // Fetch entity graph
         var studentSpec =
-            from student in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            from student in _repository.Set<Data.Entities.Student>()
             where student.Id == studentId
             select new
             {
@@ -183,7 +184,7 @@ public class StudentService : IStudentService
 
         // Fetch more of the entity graph
         var coursesSpec =
-            from course in _studentRepositoryCrud.Set<Data.Entities.Course>()
+            from course in _repository.Set<Data.Entities.Course>()
             where course.Id == courseId
             select course;
         var resultCourse = await coursesSpec.FirstOrDefaultAsync();
@@ -198,10 +199,10 @@ public class StudentService : IStudentService
             Student = result.student,
             Course = resultCourse
         };
-        _studentRepositoryCrud.Set<Data.Entities.StudentCourse>().Add(studentCourseEntity);
+        _repository.Set<Data.Entities.StudentCourse>().Add(studentCourseEntity);
 
         // Save changes
-        var rowsAffected = await _studentRepositoryCrud.SaveChangesAsync();
+        var rowsAffected = await _repository.SaveChangesAsync();
         return rowsAffected;
     }
 
@@ -209,7 +210,7 @@ public class StudentService : IStudentService
     {
         // Fetch projection
         var studentsSpec =
-            from student in _studentRepositoryCrud.Set<Data.Entities.Student>()
+            from student in _repository.Set<Data.Entities.Student>()
             where studentIds.Any(id => student.Id == id) || studentIds.Length == 0
             select new
             {

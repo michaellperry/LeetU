@@ -1,5 +1,4 @@
-﻿using LeetU.Data.Interfaces;
-using LeetU.Models;
+﻿using LeetU.Models;
 using LeetU.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,22 +6,23 @@ namespace LeetU.Services;
 
 /// <summary>
 /// The course service. Contains the BUSINESS LOGIC for anything to do with courses. This includes marshalling the data access for controllers to the data layer.
-/// We use mappers to map Entities to Models and vice versa. We do not send entities over the wire, we always transform them tro models
+/// We use projections to fetch only the data we need from the database. Then we convert the projection to a model.
+/// We do not send entities over the wire, we always transform them to models
 /// </summary>
 public class CourseService : ICourseService
 {
-    private readonly ICourseRepository _courseRepository;
+    private readonly IRepository _repository;
 
-    public CourseService(ICourseRepository courseRepository)
+    public CourseService(IRepository repository)
     {
-        _courseRepository = courseRepository;
+        _repository = repository;
     }
 
     public async Task<IEnumerable<Course>> GetCourses(params long[] courseIds)
     {
         // Fetch projection
         var corusesSpec =
-            from course in _courseRepository.Set<Data.Entities.Course>()
+            from course in _repository.Set<Data.Entities.Course>()
             where courseIds.Any(id => course.Id == id) || courseIds.Length == 0
             select new
             {
@@ -59,10 +59,10 @@ public class CourseService : ICourseService
             Description = course.Description,
             StartDate = course.StartDate.ToShortDateString()
         };
-        _courseRepository.Set<Data.Entities.Course>().Add(courseEntity);
+        _repository.Set<Data.Entities.Course>().Add(courseEntity);
 
         // Save changes
-        var rowsAffected = await _courseRepository.SaveChangesAsync();
+        var rowsAffected = await _repository.SaveChangesAsync();
         return rowsAffected;
     }
     
@@ -70,7 +70,7 @@ public class CourseService : ICourseService
     {
         // Fetch entity graph
         var courseSpec =
-            from c in _courseRepository.Set<Data.Entities.Course>()
+            from c in _repository.Set<Data.Entities.Course>()
             where c.Id == course.Id
             select c;
         var courseEntity = await courseSpec.FirstOrDefaultAsync();
@@ -85,7 +85,7 @@ public class CourseService : ICourseService
         courseEntity.StartDate = course.StartDate.ToShortDateString();
 
         // Save changes
-        await _courseRepository.SaveChangesAsync();
+        await _repository.SaveChangesAsync();
         return true;
     }
 
@@ -93,7 +93,7 @@ public class CourseService : ICourseService
     {
         // Fetch entity graph
         var courseSpec =
-            from c in _courseRepository.Set<Data.Entities.Course>()
+            from c in _repository.Set<Data.Entities.Course>()
             where c.Id == courseId
             select new
             {
@@ -109,10 +109,10 @@ public class CourseService : ICourseService
             throw new Exception("Cannot delete a course that has students enrolled in it");
 
         // Modify graph
-        _courseRepository.Set<Data.Entities.Course>().Remove(result.course);
+        _repository.Set<Data.Entities.Course>().Remove(result.course);
 
         // Save changes
-        var rowsAffected = await _courseRepository.SaveChangesAsync();
+        var rowsAffected = await _repository.SaveChangesAsync();
         return true;
     }
 }

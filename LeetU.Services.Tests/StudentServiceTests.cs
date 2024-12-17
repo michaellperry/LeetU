@@ -26,9 +26,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new StudentService(new StudentRepository(_context.StudentContext),
-            new StudentCourseRepository(_context.StudentContext),
-            new CourseRepository(_context.StudentContext));
+        var sut = new StudentService(new Repository(_context.StudentContext));
 
         //Act
         var allStudents = await sut.GetStudents();
@@ -51,9 +49,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new StudentService(new StudentRepository(_context.StudentContext),
-            new StudentCourseRepository(_context.StudentContext),
-            new CourseRepository(_context.StudentContext));
+        var sut = new StudentService(new Repository(_context.StudentContext));
 
         //Act
         var students = await sut.GetStudents(studentId);
@@ -68,9 +64,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new StudentService(new StudentRepository(_context.StudentContext),
-            new StudentCourseRepository(_context.StudentContext), 
-            new CourseRepository(_context.StudentContext));
+        var sut = new StudentService(new Repository(_context.StudentContext));
 
         //Act
         var studentsWithCourses = await sut.GetStudentsWithCourses();
@@ -89,9 +83,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new StudentService(new StudentRepository(_context.StudentContext),
-            new StudentCourseRepository(_context.StudentContext),
-            new CourseRepository(_context.StudentContext));
+        var sut = new StudentService(new Repository(_context.StudentContext));
 
         //Act
         await sut.SetStudentCourseAsync(1, 5);
@@ -105,9 +97,7 @@ public class StudentServiceTests : IClassFixture<InMemoryDbContext>
     public async Task ShouldNotSetCourseIfCourseAlreadyAssgined()
     {
         _context.Reset();
-        var sut = new StudentService(new StudentRepository(_context.StudentContext),
-            new StudentCourseRepository(_context.StudentContext),
-            new CourseRepository(_context.StudentContext));
+        var sut = new StudentService(new Repository(_context.StudentContext));
 
         //Act
         await sut.SetStudentCourseAsync(1, 5);

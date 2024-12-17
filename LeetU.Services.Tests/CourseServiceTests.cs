@@ -22,7 +22,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new CourseRepository(_context.StudentContext));
+        var sut = new CourseService(new Repository(_context.StudentContext));
 
         //Act
         var courses = await sut.GetCourses();
@@ -41,7 +41,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new CourseRepository(_context.StudentContext));
+        var sut = new CourseService(new Repository(_context.StudentContext));
 
         //Act
         var courses = await sut.GetCourses(courseId);
@@ -56,7 +56,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new CourseRepository(_context.StudentContext));
+        var sut = new CourseService(new Repository(_context.StudentContext));
 
         //Act
         var newCourse = new Course()
@@ -82,7 +82,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new CourseRepository(_context.StudentContext));
+        var sut = new CourseService(new Repository(_context.StudentContext));
         //Act
         var courses = await sut.GetCourses();
         var course = courses.FirstOrDefault();
@@ -103,7 +103,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
     {
         //Arrange
         _context.Reset();
-        var sut = new CourseService(new CourseRepository(_context.StudentContext));
+        var sut = new CourseService(new Repository(_context.StudentContext));
         //Act
         var courses = await sut.GetCourses();
         var course = courses.FirstOrDefault();
