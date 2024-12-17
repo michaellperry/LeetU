@@ -1,0 +1,49 @@
+digraph G {
+    rankdir=LR;
+    node [shape=box];
+
+    Controllers -> Services;
+    Services -> DataLayer;
+    Services -> Models;
+    Services -> Mappers;
+    DataLayer -> Models;
+    DataLayer -> Repositories;
+    Repositories -> DataContext;
+    Mappers -> Models;
+
+    subgraph cluster_0 {
+        label = "Controllers";
+        Controllers;
+    }
+
+    subgraph cluster_1 {
+        label = "Services";
+        Services;
+    }
+
+    subgraph cluster_2 {
+        label = "Data Layer";
+        DataLayer;
+        Repositories;
+        DataContext;
+    }
+
+    subgraph cluster_3 {
+        label = "Models";
+        Models;
+    }
+
+    subgraph cluster_4 {
+        label = "Mappers";
+        Mappers;
+    }
+
+    subgraph cluster_5 {
+        label = "Tests";
+        DataTests;
+        ServicesTests;
+    }
+
+    DataTests -> DataLayer;
+    ServicesTests -> Services;
+}
