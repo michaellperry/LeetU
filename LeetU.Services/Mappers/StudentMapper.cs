@@ -56,5 +56,27 @@ namespace LeetU.Services.Mappers
                 }).ToList()
             };
         }
+
+        public static StudentProjection ToStudentProjection(Student student)
+        {
+            return new StudentProjection()
+            {
+                Id = student.Id,
+                Name = student.Name,
+                Surname = student.Surname,
+                DateOfBirth = student.DateOfBirth.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture),
+                Sex = (int)student.Sex,
+                Address = new AddressProjection()
+                {
+                    Id = student.Address.Id,
+                    AddressLine1 = student.Address.AddressLine1,
+                    AddressLine2 = student.Address.AddressLine2,
+                    AddressLine3 = student.Address.AddressLine3,
+                    Town = student.Address.Town,
+                    County = student.Address.County,
+                    PostCode = student.Address.PostCode
+                }
+            };
+        }
     }
 }

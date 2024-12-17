@@ -1,5 +1,6 @@
 using LeetU.Services.Exceptions;
 using LeetU.Services.Interfaces;
+using LeetU.Services.Mappers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeetU.Controllers;
@@ -25,7 +26,8 @@ public class StudentWriteController : ControllerBase
     public async Task<IActionResult> UpdateStudent([FromRoute] long studentId, [FromBody] Models.Student student)
     {
         student.Id = studentId;
-        var rowsAffected = await _studentCommandService.UpdateStudentAsync(student);
+        var studentProjection = StudentMapper.ToStudentProjection(student);
+        var rowsAffected = await _studentCommandService.UpdateStudentAsync(studentProjection);
         return rowsAffected == 0 ? new NotFoundResult() : new OkResult();
     }
 

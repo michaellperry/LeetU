@@ -1,7 +1,7 @@
 using LeetU.Data.Interfaces;
-using LeetU.Models;
 using LeetU.Services.Exceptions;
 using LeetU.Services.Interfaces;
+using LeetU.Services.Projections;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
@@ -19,7 +19,7 @@ public class StudentCommands : IStudentCommands
         _repository = repository;
     }
 
-    public async Task<int> UpdateStudentAsync(Student student)
+    public async Task<int> UpdateStudentAsync(StudentProjection student)
     {
         if (student.Address == null)
             return 0;
@@ -44,7 +44,7 @@ public class StudentCommands : IStudentCommands
         result.address.Town = student.Address.Town;
         result.address.County = student.Address.County;
         result.address.PostCode = student.Address.PostCode;
-        result.student.DateOfBirth = student.DateOfBirth.ToShortDateString();
+        result.student.DateOfBirth = student.DateOfBirth;
 
         var rowsAffected = await _repository.SaveChangesAsync();
         return 1;
