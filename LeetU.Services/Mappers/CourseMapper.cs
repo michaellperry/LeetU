@@ -15,5 +15,16 @@ namespace LeetU.Services.Mappers
                 StartDate = DateTime.Parse(entity.StartDate ?? "01/01/1970")
             };
         }
+
+        public static CourseProjection MapToCourseProjection(Course course)
+        {
+            return new CourseProjection
+            {
+                Id = course.Id,
+                Name = course.Name,
+                Description = course.Description,
+                StartDate = course.StartDate.ToShortDateString()
+            };
+        }
     }
 }

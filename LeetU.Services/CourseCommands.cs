@@ -1,6 +1,6 @@
 ﻿using LeetU.Data.Interfaces;
-using LeetU.Models;
 using LeetU.Services.Interfaces;
+using LeetU.Services.Projections;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
@@ -18,7 +18,7 @@ public class CourseCommands : ICourseCommands
         _repository = repository;
     }
 
-    public async Task<int> SetCourseAsync(Course course)
+    public async Task<int> SetCourseAsync(CourseProjection course)
     {
         // Fetch entity graph: not used for a top-level entity
 
@@ -30,7 +30,7 @@ public class CourseCommands : ICourseCommands
             //Id = course.Id,   Do not set the ID
             Name = course.Name,
             Description = course.Description,
-            StartDate = course.StartDate.ToShortDateString()
+            StartDate = course.StartDate
         };
         _repository.Set<Data.Entities.Course>().Add(courseEntity);
 
@@ -39,7 +39,7 @@ public class CourseCommands : ICourseCommands
         return rowsAffected;
     }
     
-    public async Task<bool> UpdateCourseAsync(Course course)
+    public async Task<bool> UpdateCourseAsync(CourseProjection course)
     {
         // Fetch entity graph
         var courseSpec =
@@ -55,7 +55,7 @@ public class CourseCommands : ICourseCommands
         // Modify graph
         courseEntity.Name = course.Name;
         courseEntity.Description = course.Description;
-        courseEntity.StartDate = course.StartDate.ToShortDateString();
+        courseEntity.StartDate = course.StartDate;
 
         // Save changes
         await _repository.SaveChangesAsync();

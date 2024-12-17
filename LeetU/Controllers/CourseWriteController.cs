@@ -1,5 +1,6 @@
 ﻿using LeetU.Models;
 using LeetU.Services.Interfaces;
+using LeetU.Services.Mappers;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeetU.Controllers;
@@ -24,7 +25,8 @@ public class CourseWriteController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> SetCourse([FromBody] Course course)
     {
-        var rowsAffected = await _courseService.SetCourseAsync(course);
+        var courseProjection = CourseMapper.MapToCourseProjection(course);
+        var rowsAffected = await _courseService.SetCourseAsync(courseProjection);
 
         if (rowsAffected > 0)
             return new OkResult();
@@ -37,7 +39,8 @@ public class CourseWriteController : ControllerBase
     public async Task<IActionResult> UpdateCourse([FromRoute] long courseId, [FromBody] Course course)
     {
         course.Id = courseId;
-        var courseFound = await _courseService.UpdateCourseAsync(course);
+        var courseProjection = CourseMapper.MapToCourseProjection(course);
+        var courseFound = await _courseService.UpdateCourseAsync(courseProjection);
 
         if (!courseFound)
             return NotFound();

@@ -3,8 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using LeetU.Data.Repositories;
 using LeetU.Data.Tests.DataContext;
-using LeetU.Models;
-using LeetU.Services.Mappers;
+using LeetU.Services.Projections;
 using Xunit;
 
 namespace LeetU.Services.Tests;
@@ -61,11 +60,11 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         var commands = new CourseCommands(new Repository(_context.StudentContext));
 
         //Act
-        var newCourse = new Course()
+        var newCourse = new CourseProjection()
         {
             Description = "NewCourseDescription",
             Name = "NewCourse",
-            StartDate = DateTime.Parse("01/01/2021")
+            StartDate = "01/01/2021"
         };
 
         await commands.SetCourseAsync(newCourse);
@@ -76,7 +75,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         //Assert
         Assert.Equal("NewCourse", course!.Name);
         Assert.Equal("NewCourseDescription", course.Description);
-        Assert.Equal("1/1/2021", course.StartDate);
+        Assert.Equal("01/01/2021", course.StartDate);
     }
 
     [Fact]
@@ -88,17 +87,17 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         var commands = new CourseCommands(new Repository(_context.StudentContext));
         //Act
         var courses = await queries.GetCourses();
-        var course = courses.Select(CourseMapper.MapToCourse).FirstOrDefault();
+        var course = courses.FirstOrDefault();
         course!.Name = "UpdatedCourseName";
         course.Description = "UpdatedCourseDescription";
-        course.StartDate = DateTime.Parse("01/01/2021");
+        course.StartDate = "01/01/2021";
         await commands.UpdateCourseAsync(course);
         var updatedCourses = await queries.GetCourses(course!.Id);
         var updatedCourse = updatedCourses.FirstOrDefault();
         //Assert
         Assert.Equal("UpdatedCourseName", updatedCourse!.Name);
         Assert.Equal("UpdatedCourseDescription", updatedCourse.Description);
-        Assert.Equal("1/1/2021", updatedCourse.StartDate);
+        Assert.Equal("01/01/2021", updatedCourse.StartDate);
     }
 
     [Fact]
