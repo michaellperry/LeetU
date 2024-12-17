@@ -1,8 +1,6 @@
 using LeetU.Data.Interfaces;
-using LeetU.Models;
 using LeetU.Services.Interfaces;
 using LeetU.Services.Projections;
-using LeetU.Services.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeetU.Services;
@@ -21,23 +19,19 @@ public class StudentQueries : IStudentQueries
         _repository = repository;
     }
 
-    public async Task<IEnumerable<Student>> GetStudents(params long[] studentIds)
+    public async Task<IEnumerable<StudentProjection>> GetStudents(params long[] studentIds)
     {
         var studentsSpec = _repository.Set<Data.Entities.Student>()
             .Where(student => studentIds.Any(id => student.Id == id) || studentIds.Length == 0)
             .AsStudentProjections();
-        List<StudentProjection> studentProjections = await studentsSpec.ToListAsync();
-
-        return studentProjections.Select(StudentMapper.ToStudent).ToList();
+        return await studentsSpec.ToListAsync();
     }
 
-    public async Task<IEnumerable<StudentWithCourses>> GetStudentsWithCourses(params long[] studentIds)
+    public async Task<IEnumerable<StudentWithCoursesProjection>> GetStudentsWithCourses(params long[] studentIds)
     {
         var studentsSpec = _repository.Set<Data.Entities.Student>()
             .Where(student => studentIds.Contains(student.Id) || studentIds.Length == 0)
             .AsStudentWithCoursesProjections();
-        List<StudentWithCoursesProjection> studentProjections = await studentsSpec.ToListAsync();
-
-        return studentProjections.Select(StudentMapper.ToStudentWithCourses).ToList();
+        return await studentsSpec.ToListAsync();
     }
 }
