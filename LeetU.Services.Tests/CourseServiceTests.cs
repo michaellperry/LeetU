@@ -25,7 +25,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         var queries = new CourseQueries(new Repository(_context.StudentContext));
 
         //Act
-        var courses = await queries.GetCourses();
+        var courses = await queries.GetAllCourses();
 
         //Act
         Assert.Equal(_context.StudentContext.Set<Data.Entities.Course>().Count(), courses.Count());
@@ -44,7 +44,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         var queries = new CourseQueries(new Repository(_context.StudentContext));
 
         //Act
-        var courses = await queries.GetCourses(courseId);
+        var courses = await queries.GetCourse(courseId);
         var course = courses.FirstOrDefault();
 
         //Act
@@ -69,7 +69,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
 
         await commands.SetCourseAsync(newCourse);
 
-        var courses = await queries.GetCourses();
+        var courses = await queries.GetAllCourses();
         var course = courses.LastOrDefault();
 
         //Assert
@@ -86,13 +86,13 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         var queries = new CourseQueries(new Repository(_context.StudentContext));
         var commands = new CourseCommands(new Repository(_context.StudentContext));
         //Act
-        var courses = await queries.GetCourses();
+        var courses = await queries.GetAllCourses();
         var course = courses.FirstOrDefault();
         course!.Name = "UpdatedCourseName";
         course.Description = "UpdatedCourseDescription";
         course.StartDate = "01/01/2021";
         await commands.UpdateCourseAsync(course);
-        var updatedCourses = await queries.GetCourses(course!.Id);
+        var updatedCourses = await queries.GetCourse(course!.Id);
         var updatedCourse = updatedCourses.FirstOrDefault();
         //Assert
         Assert.Equal("UpdatedCourseName", updatedCourse!.Name);
@@ -108,7 +108,7 @@ public class CourseServiceTests : IClassFixture<InMemoryDbContext>
         var queries = new CourseQueries(new Repository(_context.StudentContext));
         var commands = new CourseCommands(new Repository(_context.StudentContext));
         //Act
-        var courses = await queries.GetCourses();
+        var courses = await queries.GetAllCourses();
         var course = courses.FirstOrDefault();
         //Assert
         await Assert.ThrowsAsync<Exception>(async () => await commands.DeleteCourseAsync(course!.Id));

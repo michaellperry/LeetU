@@ -24,7 +24,7 @@ public class CourseReadController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var courseProjections = await _courseQueries.GetCourses();
+        var courseProjections = await _courseQueries.GetAllCourses();
         var courses = courseProjections.Select(CourseMapper.MapToCourse);
         return new OkObjectResult(courses);
     }
@@ -33,7 +33,7 @@ public class CourseReadController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetCourse([FromRoute] long courseId)
     {
-        var courseProjections = await _courseQueries.GetCourses(courseId);
+        var courseProjections = await _courseQueries.GetCourse(courseId);
         var course = courseProjections.Select(CourseMapper.MapToCourse).FirstOrDefault();
 
         return course == null ? new NotFoundResult() : new OkObjectResult(course);

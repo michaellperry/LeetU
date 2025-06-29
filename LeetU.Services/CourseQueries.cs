@@ -19,11 +19,22 @@ public class CourseQueries : ICourseQueries
         _repository = repository;
     }
 
-    public async Task<IEnumerable<CourseProjection>> GetCourses(params long[] courseIds)
+    public async Task<IEnumerable<CourseProjection>> GetAllCourses()
     {
         // Fetch projection
         var coursesSpec = _repository.Set<Data.Entities.Course>()
-            .Where(course => courseIds.Any(id => course.Id == id) || courseIds.Length == 0)
+            .AsCourseProjections();
+        var courseProjections = await coursesSpec.ToListAsync();
+
+        // Validate inputs occurs in the controller
+        return courseProjections;
+    }
+
+    public async Task<IEnumerable<CourseProjection>> GetCourse(long courseId)
+    {
+        // Fetch projection
+        var coursesSpec = _repository.Set<Data.Entities.Course>()
+            .Where(course => course.Id == courseId)
             .AsCourseProjections();
         var courseProjections = await coursesSpec.ToListAsync();
 
