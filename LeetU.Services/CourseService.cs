@@ -43,7 +43,7 @@ public class CourseService : ICourseService
 
     public async Task<bool> DeleteCourseAsync(long courseId)
     {
-        var entity = _courseRepository.Get(c => c.Id == courseId).FirstOrDefault();
+        var entity = _courseRepository.Get(c => c.Id == courseId, null, "StudentCourses").FirstOrDefault();
         if (entity == null)
             return false;
 
