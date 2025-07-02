@@ -85,4 +85,26 @@ public static class EntityToModel
             StartDate = courseModel.StartDate.ToShortDateString()
         };
     }
+
+    public static Models.Test CreateTestFromEntity(Data.Entities.Test entity)
+    {
+        return new Models.Test()
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            DateAdministered = entity.DateAdministered,
+            CourseId = entity.CourseId
+        };
+    }
+
+    public static Data.Entities.Test CreateTestFromModel(Models.Test testModel)
+    {
+        return new Data.Entities.Test()
+        {
+            Id = testModel.Id,
+            Name = testModel.Name,
+            DateAdministered = testModel.DateAdministered,
+            CourseId = testModel.CourseId
+        };
+    }
 }

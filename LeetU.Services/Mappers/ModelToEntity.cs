@@ -66,4 +66,33 @@ internal static class ModelToEntity
             Sex = (long) student.Sex,
         };
     }
+
+    public static Data.Entities.Test CreateEntityFromTest(Models.Test test)
+    {
+        if (test == null)
+            throw new ArgumentNullException(nameof(test));
+
+        return new Data.Entities.Test()
+        {
+            Id = test.Id,
+            Name = test.Name,
+            DateAdministered = test.DateAdministered,
+            CourseId = test.CourseId
+        };
+    }
+
+    public static Data.Entities.Test UpdateEntityFromTest(Data.Entities.Test testEntity, Models.Test testModel)
+    {
+        if (testEntity == null)
+            throw new ArgumentNullException(nameof(testEntity));
+
+        if (testModel == null)
+            throw new ArgumentNullException(nameof(testModel));
+
+        testEntity.Name = testModel.Name;
+        testEntity.DateAdministered = testModel.DateAdministered;
+        testEntity.CourseId = testModel.CourseId;
+
+        return testEntity;
+    }
 }

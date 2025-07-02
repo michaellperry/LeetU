@@ -23,6 +23,7 @@ namespace LeetU.Data.Context
         public virtual DbSet<Course> Courses { get; set; } = null!;
         public virtual DbSet<Student> Students { get; set; } = null!;
         public virtual DbSet<StudentCourse> StudentCourses { get; set; } = null!;
+        public virtual DbSet<Test> Tests { get; set; } = null!;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -76,6 +77,25 @@ namespace LeetU.Data.Context
                 entity.HasOne(d => d.Student)
                     .WithMany(p => p.StudentCourses)
                     .HasForeignKey(d => d.StudentId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
+            modelBuilder.Entity<Test>(entity =>
+            {
+                entity.ToTable("Test");
+
+                entity.HasIndex(e => e.Id, "IX_Test_Id")
+                    .IsUnique();
+
+                entity.Property(e => e.Name)
+                    .IsRequired();
+
+                entity.Property(e => e.DateAdministered)
+                    .IsRequired();
+
+                entity.HasOne(d => d.Course)
+                    .WithMany(p => p.Tests)
+                    .HasForeignKey(d => d.CourseId)
                     .OnDelete(DeleteBehavior.ClientSetNull);
             });
 

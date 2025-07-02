@@ -8,6 +8,7 @@
         public Course()
         {
             StudentCourses = new HashSet<StudentCourse>();
+            Tests = new HashSet<Test>();
         }
 
         public long Id { get; set; }
@@ -16,5 +17,6 @@
         public string? StartDate { get; set; }
 
         public virtual ICollection<StudentCourse> StudentCourses { get; set; }
+        public virtual ICollection<Test> Tests { get; set; }
     }
 }
