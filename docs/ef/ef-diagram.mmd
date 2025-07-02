@@ -1,0 +1,40 @@
+classDiagram
+    class Address {
+        +long Id
+        +string AddressLine1
+        +string AddressLine2
+        +string AddressLine3
+        +string Town
+        +string County
+        +string PostCode
+    }
+
+    class Student {
+        +long Id
+        +string Name
+        +string Surname
+        +string DateOfBirth
+        +long Sex
+        +long AddressId
+    }
+
+    class Course {
+        +long Id
+        +string Name
+        +string Description
+        +string StartDate
+    }
+
+    class StudentCourse {
+        +long Id
+        +long StudentId
+        +long CourseId
+    }
+
+    %% Relationships
+    Address "1" -- "*" Student : "has many"
+    Student "1" -- "*" StudentCourse : "enrolls in"
+    Course "1" -- "*" StudentCourse : "has enrollments"
+    
+    %% Notes
+    Student : DefaultValue DateOfBirth = '01/01/1970'
