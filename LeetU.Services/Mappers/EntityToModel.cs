@@ -109,4 +109,26 @@ public static class EntityToModel
             CourseId = testModel.CourseId
         };
     }
+
+    public static Models.StudentTestGrade CreateStudentTestGradeFromEntity(Data.Entities.StudentTestGrade entity)
+    {
+        return new Models.StudentTestGrade()
+        {
+            Id = entity.Id,
+            StudentCourseId = entity.StudentCourseId,
+            TestId = entity.TestId,
+            Grade = entity.Grade
+        };
+    }
+
+    public static Data.Entities.StudentTestGrade CreateStudentTestGradeFromModel(Models.StudentTestGrade model)
+    {
+        return new Data.Entities.StudentTestGrade()
+        {
+            Id = model.Id,
+            StudentCourseId = model.StudentCourseId,
+            TestId = model.TestId,
+            Grade = model.Grade
+        };
+    }
 }

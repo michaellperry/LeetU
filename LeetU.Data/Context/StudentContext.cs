@@ -23,6 +23,7 @@ namespace LeetU.Data.Context
         public virtual DbSet<Course> Courses { get; set; } = null!;
         public virtual DbSet<Student> Students { get; set; } = null!;
         public virtual DbSet<StudentCourse> StudentCourses { get; set; } = null!;
+        public virtual DbSet<StudentTestGrade> StudentTestGrades { get; set; } = null!;
         public virtual DbSet<Test> Tests { get; set; } = null!;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -100,6 +101,32 @@ namespace LeetU.Data.Context
                     .WithMany(p => p.Tests)
                     .HasForeignKey(d => d.CourseId)
                     .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
+            modelBuilder.Entity<StudentTestGrade>(entity =>
+            {
+                entity.ToTable("StudentTestGrade");
+
+                entity.HasIndex(e => e.Id, "IX_StudentTestGrade_Id")
+                    .IsUnique();
+
+                entity.Property(e => e.Grade)
+                    .HasColumnType("decimal(18,2)")
+                    .IsRequired();
+
+                entity.HasOne(d => d.StudentCourse)
+                    .WithMany(p => p.StudentTestGrades)
+                    .HasForeignKey(d => d.StudentCourseId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.HasOne(d => d.Test)
+                    .WithMany(p => p.StudentTestGrades)
+                    .HasForeignKey(d => d.TestId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                // Ensure a student can only have one grade per test (composite unique constraint)
+                entity.HasIndex(e => new { e.StudentCourseId, e.TestId }, "IX_StudentTestGrade_StudentCourse_Test")
+                    .IsUnique();
             });
 
             OnModelCreatingPartial(modelBuilder);

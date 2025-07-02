@@ -5,6 +5,11 @@ namespace LeetU.Data.Entities
     /// </summary>
     public partial class Test
     {
+        public Test()
+        {
+            StudentTestGrades = new HashSet<StudentTestGrade>();
+        }
+
         public long Id { get; set; }
         public string Name { get; set; } = null!;
         public DateTime DateAdministered { get; set; }
@@ -12,5 +17,6 @@ namespace LeetU.Data.Entities
         public long CourseId { get; set; }
 
         public virtual Course Course { get; set; } = null!;
+        public virtual ICollection<StudentTestGrade> StudentTestGrades { get; set; }
     }
 }

@@ -97,4 +97,33 @@ internal static class ModelToEntity
 
         return testEntity;
     }
+
+    public static Data.Entities.StudentTestGrade CreateEntityFromStudentTestGrade(Models.StudentTestGrade model)
+    {
+        if (model == null)
+            throw new ArgumentNullException(nameof(model));
+
+        return new Data.Entities.StudentTestGrade()
+        {
+            Id = model.Id,
+            StudentCourseId = model.StudentCourseId,
+            TestId = model.TestId,
+            Grade = model.Grade
+        };
+    }
+
+    public static Data.Entities.StudentTestGrade UpdateEntityFromStudentTestGrade(Data.Entities.StudentTestGrade entity, Models.StudentTestGrade model)
+    {
+        if (entity == null)
+            throw new ArgumentNullException(nameof(entity));
+
+        if (model == null)
+            throw new ArgumentNullException(nameof(model));
+
+        entity.StudentCourseId = model.StudentCourseId;
+        entity.TestId = model.TestId;
+        entity.Grade = model.Grade;
+
+        return entity;
+    }
 }
