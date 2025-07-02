@@ -93,6 +93,9 @@ namespace LeetU.Data.Context
                 entity.Property(e => e.DateAdministered)
                     .IsRequired();
 
+                entity.Property(e => e.GradePortion)
+                    .IsRequired();
+
                 entity.HasOne(d => d.Course)
                     .WithMany(p => p.Tests)
                     .HasForeignKey(d => d.CourseId)

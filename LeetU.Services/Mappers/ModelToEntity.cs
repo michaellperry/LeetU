@@ -77,6 +77,7 @@ internal static class ModelToEntity
             Id = test.Id,
             Name = test.Name,
             DateAdministered = test.DateAdministered,
+            GradePortion = test.GradePortion,
             CourseId = test.CourseId
         };
     }
@@ -91,6 +92,7 @@ internal static class ModelToEntity
 
         testEntity.Name = testModel.Name;
         testEntity.DateAdministered = testModel.DateAdministered;
+        testEntity.GradePortion = testModel.GradePortion;
         testEntity.CourseId = testModel.CourseId;
 
         return testEntity;

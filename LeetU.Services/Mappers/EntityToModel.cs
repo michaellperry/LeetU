@@ -93,6 +93,7 @@ public static class EntityToModel
             Id = entity.Id,
             Name = entity.Name,
             DateAdministered = entity.DateAdministered,
+            GradePortion = entity.GradePortion,
             CourseId = entity.CourseId
         };
     }
@@ -104,6 +105,7 @@ public static class EntityToModel
             Id = testModel.Id,
             Name = testModel.Name,
             DateAdministered = testModel.DateAdministered,
+            GradePortion = testModel.GradePortion,
             CourseId = testModel.CourseId
         };
     }

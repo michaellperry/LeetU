@@ -8,6 +8,7 @@ namespace LeetU.Data.Entities
         public long Id { get; set; }
         public string Name { get; set; } = null!;
         public DateTime DateAdministered { get; set; }
+        public int GradePortion { get; set; }
         public long CourseId { get; set; }
 
         public virtual Course Course { get; set; } = null!;
